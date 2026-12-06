@@ -12,9 +12,14 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import java.util.ArrayList;
 import model.Recipe;
+import android.content.Intent;
+import android.widget.AdapterView;
+
+import com.google.android.material.snackbar.Snackbar;
 
 
-public class RecipeListActivity extends AppCompatActivity implements View.OnClickListener {
+public class RecipeListActivity extends AppCompatActivity
+        implements View.OnClickListener, AdapterView.OnItemClickListener {
     ListView lvRecipes;
     TextView tvTotal;
     Button btnReturn;
@@ -45,6 +50,7 @@ public class RecipeListActivity extends AppCompatActivity implements View.OnClic
         recipeAdapter = new ArrayAdapter<Recipe>(this,
                 R.layout.recipe_item, recipeList);
         lvRecipes.setAdapter(recipeAdapter);
+        lvRecipes.setOnItemClickListener(this); // adding listener
         tvTotal.setText("Total Recipes: " + recipeList.size());
     }
     @Override
@@ -53,5 +59,12 @@ public class RecipeListActivity extends AppCompatActivity implements View.OnClic
         if (id == R.id.btn_return) {
             finish();
         }
+    }
+
+    @Override
+    public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
+        Recipe recipe = recipeList.get(position);
+
+        Snackbar.make(view, recipe.getName(), Snackbar.LENGTH_LONG).show();
     }
 }
