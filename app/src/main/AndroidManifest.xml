@@ -22,10 +22,6 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".activity_result"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
             android:name=".LoginActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
@@ -34,7 +30,7 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".AddRecipe"
+            android:name=".AddRecipeActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
@@ -51,10 +47,6 @@
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".FavoriteRecipesActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".ResultListActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
     </application>
