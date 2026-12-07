@@ -50,7 +50,10 @@
             android:layout_height="wrap_content"
             android:hint="Enter your username"
             android:inputType="textPersonName"
-            android:layout_marginBottom="15dp" />
+            android:layout_marginBottom="15dp"
+            android:textColor="#333333"
+            android:textColorHint="#777777"
+            android:backgroundTint="#2E7D32"/>
 
         <!-- EMAIL -->
         <TextView
@@ -66,7 +69,10 @@
             android:layout_height="wrap_content"
             android:hint="Enter your email"
             android:inputType="textEmailAddress"
-            android:layout_marginBottom="15dp" />
+            android:layout_marginBottom="15dp"
+            android:textColor="#333333"
+            android:textColorHint="#777777"
+            android:backgroundTint="#2E7D32"/>
 
         <!-- PASSWORD -->
         <TextView
@@ -82,7 +88,10 @@
             android:layout_height="wrap_content"
             android:hint="Enter your password"
             android:inputType="textPassword"
-            android:layout_marginBottom="15dp" />
+            android:layout_marginBottom="15dp"
+            android:textColor="#333333"
+            android:textColorHint="#777777"
+            android:backgroundTint="#2E7D32"/>
 
         <!-- CONFIRM PASSWORD -->
         <TextView
@@ -98,7 +107,10 @@
             android:layout_height="wrap_content"
             android:hint="Confirm your password"
             android:inputType="textPassword"
-            android:layout_marginBottom="25dp" />
+            android:layout_marginBottom="25dp"
+            android:textColor="#333333"
+            android:textColorHint="#777777"
+            android:backgroundTint="#2E7D32"/>
 
         <!-- REGISTER BUTTON -->
         <Button

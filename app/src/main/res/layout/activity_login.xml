@@ -39,6 +39,9 @@
             android:layout_height="wrap_content"
             android:hint="Enter your email"
             android:inputType="textEmailAddress"
+            android:textColor="#333333"
+            android:textColorHint="#777777"
+            android:backgroundTint="#2E7D32"
             android:layout_marginBottom="20dp" />
 
         <!-- PASSWORD TEXT -->
@@ -56,6 +59,9 @@
             android:layout_height="wrap_content"
             android:hint="Enter your password"
             android:inputType="textPassword"
+            android:textColor="#333333"
+            android:textColorHint="#777777"
+            android:backgroundTint="#2E7D32"
             android:layout_marginBottom="25dp" />
 
         <!-- LOGIN BUTTON -->
