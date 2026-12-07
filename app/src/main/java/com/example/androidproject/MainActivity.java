@@ -19,6 +19,8 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
     Button btnAddRecipe;
     Button btnViewRecipes;
     Button btnLogout;
+    Button btnMyRecipes;
+    Button btnFavorites;
 
     FirebaseAuth firebaseAuth;
 
@@ -33,6 +35,8 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
             returnToLogin();
             return;
         }
+
+        LoginActivity.loggedInUser = firebaseAuth.getCurrentUser().getEmail();
 
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
@@ -51,10 +55,14 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
         btnAddRecipe = findViewById(R.id.btn_add_recipe);
         btnViewRecipes = findViewById(R.id.btn_view_recipes);
         btnLogout = findViewById(R.id.btnLogout);
+        btnMyRecipes = findViewById(R.id.btn_my_recipes);
+        btnFavorites = findViewById(R.id.btn_favorites);
 
         btnAddRecipe.setOnClickListener(this);
         btnViewRecipes.setOnClickListener(this);
         btnLogout.setOnClickListener(this);
+        btnMyRecipes.setOnClickListener(this);
+        btnFavorites.setOnClickListener(this);
     }
 
     @Override
@@ -72,8 +80,19 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
             startActivity(intent);
         }
 
+        if (id == R.id.btn_my_recipes) {
+            Intent intent = new Intent(this, PersonalRecipesActivity.class);
+            startActivity(intent);
+        }
+
+        if (id == R.id.btn_favorites) {
+            Intent intent = new Intent(this, FavoriteRecipesActivity.class);
+            startActivity(intent);
+        }
+
         if (id == R.id.btnLogout) {
             firebaseAuth.signOut();
+            LoginActivity.loggedInUser = "";
             returnToLogin();
         }
     }

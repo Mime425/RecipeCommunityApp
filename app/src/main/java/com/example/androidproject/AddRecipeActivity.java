@@ -83,6 +83,7 @@ public class AddRecipeActivity extends AppCompatActivity implements View.OnClick
 
             Recipe recipe = new Recipe(name, ingredients,
                     instructions, category, vegan, glutenFree);
+            recipe.setUsername(LoginActivity.loggedInUser);
             recipeList.add(recipe);
 
             Snackbar.make(view, "Recipe added successfully!",

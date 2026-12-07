@@ -11,6 +11,8 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.google.android.material.snackbar.Snackbar;
+
 import model.Recipe;
 
 public class RecipeDetailsActivity extends AppCompatActivity implements View.OnClickListener {
@@ -19,6 +21,7 @@ public class RecipeDetailsActivity extends AppCompatActivity implements View.OnC
     TextView tvVegan, tvGlutenFree;
 
     Button btnReturn;
+    Button btnFavorite;
 
     Recipe recipe;
 
@@ -48,6 +51,8 @@ public class RecipeDetailsActivity extends AppCompatActivity implements View.OnC
         btnReturn = findViewById(R.id.btn_return);
 
         btnReturn.setOnClickListener(this);
+        btnFavorite = findViewById(R.id.btn_favorite);
+        btnFavorite.setOnClickListener(this);
 
         recipe = RecipeListActivity.selectedRecipe;
 
@@ -80,6 +85,14 @@ public class RecipeDetailsActivity extends AppCompatActivity implements View.OnC
 
         if (id == R.id.btn_return) {
             finish();
+        }
+
+        if (id == R.id.btn_favorite) {
+            if (FavoriteRecipesActivity.addFavorite(recipe)) {
+                Snackbar.make(view, "Added to favorites", Snackbar.LENGTH_LONG).show();
+            } else {
+                Snackbar.make(view, "Already in your favorites", Snackbar.LENGTH_LONG).show();
+            }
         }
     }
 }

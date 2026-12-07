@@ -30,6 +30,18 @@
         android:text="View Recipes" />
 
     <Button
+        android:id="@+id/btn_my_recipes"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/my_recipes" />
+
+    <Button
+        android:id="@+id/btn_favorites"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/my_favorites" />
+
+    <Button
         android:id="@+id/btnLogout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

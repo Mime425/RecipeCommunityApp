@@ -9,4 +9,6 @@
     <string name="save">Save</string>
     <string name="clear">Clear</string>
     <string name="my_recipes">My Recipes</string>
+    <string name="my_favorites">My Favorites</string>
+    <string name="add_favorite">Add to Favorites</string>
 </resources>

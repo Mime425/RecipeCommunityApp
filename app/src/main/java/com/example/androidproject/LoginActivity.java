@@ -21,6 +21,7 @@ public class LoginActivity extends AppCompatActivity
     Button btnRegister;
 
     FirebaseAuth firebaseAuth;
+    public static String loggedInUser = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState)
