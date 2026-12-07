@@ -10,6 +10,10 @@ public class Recipe  {
     private boolean vegan;
     private boolean glutenFree;
 
+    //empty constructor
+    public Recipe() {
+    }
+
     public Recipe(String name, String ingredients,
                   String instructions, String category,
                   boolean vegan, boolean glutenFree) {
@@ -88,15 +92,6 @@ public class Recipe  {
 
     @Override
     public String toString() {
-        return "Recipe{" +
-                "id=" + id +
-                ", name='" + name + '\'' +
-                ", ingredients='" + ingredients + '\'' +
-                ", instructions='" + instructions + '\'' +
-                ", category='" + category + '\'' +
-                ", username='" + username + '\'' +
-                ", vegan=" + vegan +
-                ", glutenFree=" + glutenFree +
-                '}';
+        return name + " (" + category + ")";
     }
 }

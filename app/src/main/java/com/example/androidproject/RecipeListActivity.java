@@ -1,9 +1,13 @@
 package com.example.androidproject;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.CheckBox;
+import android.widget.EditText;
 import android.widget.ListView;
+import android.widget.Spinner;
 import android.widget.TextView;
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -12,19 +16,24 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import java.util.ArrayList;
 import model.Recipe;
-import android.content.Intent;
 import android.widget.AdapterView;
 
-import com.google.android.material.snackbar.Snackbar;
 
 
-public class RecipeListActivity extends AppCompatActivity
-        implements View.OnClickListener, AdapterView.OnItemClickListener {
+public class RecipeListActivity extends AppCompatActivity implements View.OnClickListener, AdapterView.OnItemClickListener {
+
     ListView lvRecipes;
     TextView tvTotal;
-    Button btnReturn;
+    Button btnReturn, btnSearch, btnReset;
+    EditText edSearch;
+    Spinner spCategory;
+    CheckBox cbVegan, cbGlutenFree;
     ArrayList<Recipe> recipeList;
+    ArrayList<Recipe> filteredList;
+    ArrayList<String> categoryList;
+    ArrayAdapter<String> categoryAdapter;
     ArrayAdapter<Recipe> recipeAdapter;
+    public static Recipe selectedRecipe;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -44,14 +53,31 @@ public class RecipeListActivity extends AppCompatActivity
         lvRecipes = findViewById(R.id.lv_recipes);
         tvTotal = findViewById(R.id.tv_total);
         btnReturn = findViewById(R.id.btn_return);
+        edSearch = findViewById(R.id.ed_search);
+        spCategory = findViewById(R.id.sp_category);
+        cbVegan = findViewById(R.id.cb_vegan);
+        cbGlutenFree = findViewById(R.id.cb_gluten_free);
+        btnSearch = findViewById(R.id.btn_search);
+        btnReset = findViewById(R.id.btn_reset);
+
         btnReturn.setOnClickListener(this);
+        btnSearch.setOnClickListener(this);
+        btnReset.setOnClickListener(this);
+
+        categoryList = new ArrayList<String>();
+        categoryList.add("All Categories");
+        categoryList.add("Breakfast");
+        categoryList.add("Lunch");
+        categoryList.add("Dinner");
+
+        categoryAdapter = new ArrayAdapter<String>(this,
+                android.R.layout.simple_spinner_item, categoryList);
+        categoryAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spCategory.setAdapter(categoryAdapter);
 
         recipeList = AddRecipeActivity.recipeList;
-        recipeAdapter = new ArrayAdapter<Recipe>(this,
-                R.layout.recipe_item, recipeList);
-        lvRecipes.setAdapter(recipeAdapter);
-        lvRecipes.setOnItemClickListener(this); // adding listener
-        tvTotal.setText("Total Recipes: " + recipeList.size());
+        lvRecipes.setOnItemClickListener(this);
+        searchRecipes();
     }
     @Override
     public void onClick(View view) {
@@ -59,12 +85,55 @@ public class RecipeListActivity extends AppCompatActivity
         if (id == R.id.btn_return) {
             finish();
         }
+        if (id == R.id.btn_search) {
+            searchRecipes();
+        }
+        if (id == R.id.btn_reset) {
+            clearWidgets();
+            searchRecipes();
+        }
+    }
+
+    private void searchRecipes() {
+        String name = edSearch.getText().toString().trim().toLowerCase();
+        String category = spCategory.getSelectedItem().toString();
+        boolean vegan = cbVegan.isChecked();
+        boolean glutenFree = cbGlutenFree.isChecked();
+
+        filteredList = new ArrayList<Recipe>();
+
+        // Search and filter the recipes without changing the original list
+        for (Recipe recipe : recipeList) {
+            boolean nameMatch = recipe.getName().toLowerCase().contains(name);
+            boolean categoryMatch = category.equals("All Categories")
+                    || category.equals(recipe.getCategory());
+            boolean veganMatch = !vegan || recipe.isVegan();
+            boolean glutenFreeMatch = !glutenFree || recipe.isGlutenFree();
+
+            if (nameMatch && categoryMatch && veganMatch && glutenFreeMatch) {
+                filteredList.add(recipe);
+            }
+        }
+
+        recipeAdapter = new ArrayAdapter<Recipe>(this,
+                R.layout.recipe_item, filteredList);
+        lvRecipes.setAdapter(recipeAdapter);
+        tvTotal.setText("Total Recipes: " + recipeList.size()
+                + " | Showing: " + filteredList.size());
+    }
+
+    private void clearWidgets() {
+        edSearch.setText(null);
+        spCategory.setSelection(0);
+        cbVegan.setChecked(false);
+        cbGlutenFree.setChecked(false);
     }
 
     @Override
     public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
-        Recipe recipe = recipeList.get(position);
+        selectedRecipe = filteredList.get(position);
 
-        Snackbar.make(view, recipe.getName(), Snackbar.LENGTH_LONG).show();
+        Intent intent = new Intent(this, RecipeDetailsActivity.class);
+        startActivity(intent);
     }
 }

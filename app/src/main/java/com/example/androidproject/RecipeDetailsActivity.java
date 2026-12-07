@@ -49,7 +49,7 @@ public class RecipeDetailsActivity extends AppCompatActivity implements View.OnC
 
         btnReturn.setOnClickListener(this);
 
-        recipe = (Recipe) getIntent().getSerializableExtra("recipe");
+        recipe = RecipeListActivity.selectedRecipe;
 
         if (recipe != null) {
 
@@ -83,5 +83,3 @@ public class RecipeDetailsActivity extends AppCompatActivity implements View.OnC
         }
     }
 }
-
-
