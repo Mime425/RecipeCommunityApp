@@ -1,58 +1,136 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/main"
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical">
+    android:background="#FFF8EF"
+    android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:gravity="center"
+        android:padding="25dp"
+        android:layout_gravity="center">
 
+        <!-- APP TITLE -->
         <TextView
-            android:id="@+id/tv_title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/register"
-            android:textSize="26sp"
+            android:text="Recipe Community"
+            android:textSize="30sp"
             android:textStyle="bold"
+            android:textColor="#2E7D32"
             android:gravity="center"
-            android:layout_marginBottom="20dp" />
+            android:layout_marginBottom="15dp" />
+
+        <!-- REGISTER TITLE -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Create an Account"
+            android:textSize="22sp"
+            android:textStyle="bold"
+            android:textColor="#333333"
+            android:gravity="center"
+            android:layout_marginBottom="25dp" />
+
+        <!-- USERNAME -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Username"
+            android:textSize="16sp"
+            android:textColor="#333333" />
 
         <EditText
-            android:id="@+id/ed_username"
+            android:id="@+id/editUsername"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="@string/username"
-            android:inputType="text" />
+            android:hint="Enter your username"
+            android:inputType="textPersonName"
+            android:layout_marginBottom="15dp"
+            android:textColor="#333333"
+            android:textColorHint="#777777"
+            android:backgroundTint="#2E7D32"/>
+
+        <!-- EMAIL -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Email Address"
+            android:textSize="16sp"
+            android:textColor="#333333" />
 
         <EditText
-            android:id="@+id/ed_email"
+            android:id="@+id/editEmail"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="@string/email"
-            android:inputType="textEmailAddress" />
+            android:hint="Enter your email"
+            android:inputType="textEmailAddress"
+            android:layout_marginBottom="15dp"
+            android:textColor="#333333"
+            android:textColorHint="#777777"
+            android:backgroundTint="#2E7D32"/>
 
-        <Button
-            android:id="@+id/btn_save"
+        <!-- PASSWORD -->
+        <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/save" />
+            android:text="Password"
+            android:textSize="16sp"
+            android:textColor="#333333" />
 
-        <Button
-            android:id="@+id/btn_clear"
+        <EditText
+            android:id="@+id/editPassword"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/clear" />
+            android:hint="Enter your password"
+            android:inputType="textPassword"
+            android:layout_marginBottom="15dp"
+            android:textColor="#333333"
+            android:textColorHint="#777777"
+            android:backgroundTint="#2E7D32"/>
 
-        <Button
-            android:id="@+id/btn_return"
+        <!-- CONFIRM PASSWORD -->
+        <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/return_button" />
+            android:text="Confirm Password"
+            android:textSize="16sp"
+            android:textColor="#333333" />
+
+        <EditText
+            android:id="@+id/editConfirmPassword"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Confirm your password"
+            android:inputType="textPassword"
+            android:layout_marginBottom="25dp"
+            android:textColor="#333333"
+            android:textColorHint="#777777"
+            android:backgroundTint="#2E7D32"/>
+
+        <!-- REGISTER BUTTON -->
+        <Button
+            android:id="@+id/btnRegister"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Register"
+            android:textSize="16sp"
+            android:backgroundTint="#00FF00"
+            android:layout_marginBottom="15dp" />
+
+        <!-- BACK BUTTON -->
+        <Button
+            android:id="@+id/btnBack"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Back to Login"
+            android:textSize="16sp"
+            android:backgroundTint="#E0E0E0" />
 
     </LinearLayout>
 
-</LinearLayout>
+</ScrollView>
