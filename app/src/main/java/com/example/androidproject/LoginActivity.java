@@ -9,6 +9,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 public class LoginActivity extends AppCompatActivity {
+    public static String loggedInUser = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

@@ -2,7 +2,9 @@ package model;
 
 import androidx.annotation.NonNull;
 
-public class User {
+import java.io.Serializable;
+
+public class User implements Serializable {
     private String id;
     private String username;
     private String email;
@@ -44,7 +46,8 @@ public class User {
     @NonNull
     @Override
     public String toString() {
-        return super.toString();
+       return "User : " + username + ", Email : " + email;
     }
+
 }
 

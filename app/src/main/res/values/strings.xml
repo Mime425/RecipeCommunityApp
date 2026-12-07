@@ -3,5 +3,10 @@
     <string name="all_recipes">All Recipes</string>
     <string name="total_recipes">Total Recipes: 0</string>
     <string name="return_button">Return</string>
-
+    <string name="register">Register</string>
+    <string name="username">Username</string>
+    <string name="email">Email</string>
+    <string name="save">Save</string>
+    <string name="clear">Clear</string>
+    <string name="my_recipes">My Recipes</string>
 </resources>
