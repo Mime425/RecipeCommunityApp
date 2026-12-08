@@ -10,6 +10,7 @@ import android.widget.ListView;
 import android.widget.Spinner;
 import android.widget.TextView;
 import androidx.activity.EdgeToEdge;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -17,10 +18,17 @@ import androidx.core.view.WindowInsetsCompat;
 import java.util.ArrayList;
 import model.Recipe;
 import android.widget.AdapterView;
+import android.widget.Toast;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.ValueEventListener;
 
 
-
-public class RecipeListActivity extends AppCompatActivity implements View.OnClickListener, AdapterView.OnItemClickListener {
+public class RecipeListActivity extends AppCompatActivity implements View.OnClickListener,
+        AdapterView.OnItemClickListener, ValueEventListener {
 
     ListView lvRecipes;
     TextView tvTotal;
@@ -34,6 +42,7 @@ public class RecipeListActivity extends AppCompatActivity implements View.OnClic
     ArrayAdapter<String> categoryAdapter;
     ArrayAdapter<Recipe> recipeAdapter;
     public static Recipe selectedRecipe;
+    DatabaseReference recipeDatabase;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -77,8 +86,53 @@ public class RecipeListActivity extends AppCompatActivity implements View.OnClic
 
         recipeList = AddRecipeActivity.recipeList;
         lvRecipes.setOnItemClickListener(this);
+
+        recipeDatabase = FirebaseDatabase.getInstance(
+                        "https://recipecommunityapp-default-rtdb.firebaseio.com")
+                .getReference("recipes");
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        findAllRecipes();
+    }
+
+    private void findAllRecipes() {
+        recipeList.clear();
+        searchRecipes();
+
+        if (FirebaseAuth.getInstance().getCurrentUser() == null) {
+            tvTotal.setText("Please log in to view recipes");
+            Toast.makeText(this, "Please log in first", Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        tvTotal.setText("Loading recipes...");
+        recipeDatabase.addListenerForSingleValueEvent(this);
+    }
+
+    @Override
+    public void onDataChange(@NonNull DataSnapshot snapshot) {
+        recipeList.clear();
+
+        for (DataSnapshot recipeSnapshot : snapshot.getChildren()) {
+            Recipe recipe = recipeSnapshot.getValue(Recipe.class);
+            if (recipe != null && recipe.getName() != null) {
+                recipe.setRecipeId(recipeSnapshot.getKey());
+                recipeList.add(recipe);
+            }
+        }
+
         searchRecipes();
     }
+
+    @Override
+    public void onCancelled(@NonNull DatabaseError error) {
+        tvTotal.setText("Could not load recipes");
+        Toast.makeText(this, error.getMessage(), Toast.LENGTH_LONG).show();
+    }
+
     @Override
     public void onClick(View view) {
         int id = view.getId();

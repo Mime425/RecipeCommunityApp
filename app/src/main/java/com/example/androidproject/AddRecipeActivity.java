@@ -1,5 +1,9 @@
 package com.example.androidproject;
 import com.google.android.material.snackbar.Snackbar;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -20,6 +24,8 @@ public class AddRecipeActivity extends AppCompatActivity implements View.OnClick
     RadioGroup rgCategory;
     CheckBox cbVegan, cbGlutenFree;
     Button btnSave, btnShow;
+    DatabaseReference recipeDatabase;
+    // Temporary list for compatibility with the other activities
     public static ArrayList<Recipe> recipeList = new ArrayList<Recipe>();
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -45,6 +51,10 @@ public class AddRecipeActivity extends AppCompatActivity implements View.OnClick
         btnShow = findViewById(R.id.btn_show);
         btnSave.setOnClickListener(this);
         btnShow.setOnClickListener(this);
+
+        recipeDatabase = FirebaseDatabase.getInstance(
+                        "https://recipecommunityapp-default-rtdb.firebaseio.com")
+                .getReference("recipes");
     }
 
     @Override
@@ -81,15 +91,50 @@ public class AddRecipeActivity extends AppCompatActivity implements View.OnClick
                 return;
             }
 
+            FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+            if (user == null) {
+                Snackbar.make(view, "Please log in first",
+                        Snackbar.LENGTH_LONG).show();
+                return;
+            }
+
+            String recipeId = recipeDatabase.push().getKey();
+            if (recipeId == null) {
+                Snackbar.make(view, "Could not create a recipe ID",
+                        Snackbar.LENGTH_LONG).show();
+                return;
+            }
+
             Recipe recipe = new Recipe(name, ingredients,
                     instructions, category, vegan, glutenFree);
-            recipeList.add(recipe);
+            recipe.setRecipeId(recipeId);
+            recipe.setUserId(user.getUid());
 
-            Snackbar.make(view, "Recipe added successfully!",
-                    Snackbar.LENGTH_LONG).show();
-            clearWidgets();
+            btnSave.setEnabled(false);
+            btnShow.setEnabled(false);
+
+            // Save the recipe to Firebase
+            recipeDatabase.child(recipeId).setValue(recipe)
+                    .addOnCompleteListener(task -> {
+                        btnSave.setEnabled(true);
+                        btnShow.setEnabled(true);
+
+                        if (task.isSuccessful()) {
+                            recipeList.add(recipe);
+                            Snackbar.make(view, "Recipe added successfully!",
+                                    Snackbar.LENGTH_LONG).show();
+                            clearWidgets();
+                        }
+                        else {
+                            Snackbar.make(view, "Could not save recipe: "
+                                            + task.getException().getMessage(),
+                                    Snackbar.LENGTH_LONG).show();
+                        }
+                    });
 
         } catch (Exception e) {
+            btnSave.setEnabled(true);
+            btnShow.setEnabled(true);
             Snackbar.make(view, e.getMessage(),
                     Snackbar.LENGTH_LONG).show();
         }
