@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center_horizontal"
+    android:padding="24dp"
+    android:background="#FCF7EB">
+
+    <!-- Dashboard title -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Admin Dashboard"
+        android:textSize="30sp"
+        android:textStyle="bold"
+        android:textColor="#2E7D32"
+        android:gravity="center"
+        android:layout_marginTop="40dp" />
+
+    <!-- Welcome message -->
+    <TextView
+        android:id="@+id/txtWelcome"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Welcome, Administrator"
+        android:textSize="18sp"
+        android:textColor="#333333"
+        android:gravity="center"
+        android:layout_marginTop="12dp" />
+
+    <!-- Number of registered users -->
+    <TextView
+        android:id="@+id/txtUserCount"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Registered users: --"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        android:textColor="#2E7D32"
+        android:gravity="center"
+        android:layout_marginTop="40dp"
+        android:layout_marginBottom="24dp" />
+
+    <!-- View registered users -->
+    <Button
+        android:id="@+id/btnViewUsers"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:backgroundTint="#2E7D32"
+        android:textColor="#FFFFFF"
+        android:textSize="16sp"
+        android:text="View Users" />
+
+    <!-- Manage community recipes -->
+    <Button
+        android:id="@+id/btnManageRecipes"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:backgroundTint="#2E7D32"
+        android:textColor="#FFFFFF"
+        android:textSize="16sp"
+        android:text="Manage Recipes"
+        android:layout_marginTop="12dp" />
+
+    <!-- Log out of the admin account -->
+    <Button
+        android:id="@+id/btnLogout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:backgroundTint="#C62828"
+        android:textColor="#FFFFFF"
+        android:textSize="16sp"
+        android:text="Log Out"
+        android:layout_marginTop="24dp" />
+
+</LinearLayout>

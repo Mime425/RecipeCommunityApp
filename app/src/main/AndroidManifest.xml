@@ -23,15 +23,12 @@
             android:name=".LoginActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">
-
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-
         </activity>
-
         <!-- REGISTER ACTIVITY -->
         <activity
             android:name=".RegisterActivity"
@@ -73,12 +70,15 @@
             android:name=".activity_result"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
-
         <activity
             android:name=".ResultListActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
-
+        <activity
+            android:name=".AdminActivity"
+            android:exported="false"
+            android:theme="@style/Theme.AndroidProject"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>
