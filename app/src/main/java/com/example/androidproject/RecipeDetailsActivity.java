@@ -12,12 +12,19 @@ import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.google.android.material.snackbar.Snackbar;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.ValueEventListener;
 
 import model.Recipe;
 
@@ -33,6 +40,9 @@ public class RecipeDetailsActivity extends AppCompatActivity implements View.OnC
 
     Recipe recipe;
     ActivityResultLauncher<Intent> actResLauncher;
+    DatabaseReference recipeDatabase;
+    DatabaseReference favoriteReference;
+    boolean favorite = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -79,8 +89,13 @@ public class RecipeDetailsActivity extends AppCompatActivity implements View.OnC
                     }
                 });
 
+        recipeDatabase = FirebaseDatabase.getInstance(
+                        "https://recipecommunityapp-default-rtdb.firebaseio.com")
+                .getReference("recipes");
+
         recipe = RecipeListActivity.selectedRecipe;
         displayRecipe();
+        checkFavorite();
     }
 
     private void displayRecipe() {
@@ -105,18 +120,44 @@ public class RecipeDetailsActivity extends AppCompatActivity implements View.OnC
                 tvGlutenFree.setText("Gluten-Free: No");
             }
 
-            if (FavoriteRecipesActivity.isFavorite(recipe)) {
-                btnFavorite.setText(R.string.remove_favorite);
+        }
+    }
+
+    private void checkFavorite() {
+        if (recipe == null || recipe.getRecipeId() == null
+                || FirebaseAuth.getInstance().getCurrentUser() == null) {
+            return;
+        }
+        favoriteReference = FavoriteRecipesActivity.getFavoritesReference()
+                .child(recipe.getRecipeId());
+        favoriteReference.addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                favorite = snapshot.exists();
+                showFavoriteButton();
             }
-            else {
-                btnFavorite.setText(R.string.add_favorite);
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
             }
+        });
+    }
+
+    private void showFavoriteButton() {
+        if (favorite) {
+            btnFavorite.setText(R.string.remove_favorite);
+        }
+        else {
+            btnFavorite.setText(R.string.add_favorite);
         }
     }
 
     private boolean isOwner() {
-        return recipe.getUsername() != null
-                && recipe.getUsername().equals(LoginActivity.loggedInUser);
+        if (FirebaseAuth.getInstance().getCurrentUser() == null) {
+            return false;
+        }
+        String uid = FirebaseAuth.getInstance().getCurrentUser().getUid();
+        return uid.equals(recipe.getUserId());
     }
 
     @Override
@@ -129,15 +170,21 @@ public class RecipeDetailsActivity extends AppCompatActivity implements View.OnC
         }
 
         if (id == R.id.btn_favorite) {
-            if (FavoriteRecipesActivity.isFavorite(recipe)) {
-                FavoriteRecipesActivity.removeFavorite(recipe);
+            if (favoriteReference == null) {
+                Snackbar.make(view, "Please log in first", Snackbar.LENGTH_LONG).show();
+                return;
+            }
+            if (favorite) {
+                favoriteReference.removeValue();
+                favorite = false;
                 Snackbar.make(view, "Removed from favorites", Snackbar.LENGTH_LONG).show();
             }
             else {
-                FavoriteRecipesActivity.addFavorite(recipe);
+                favoriteReference.setValue(true);
+                favorite = true;
                 Snackbar.make(view, "Added to favorites", Snackbar.LENGTH_LONG).show();
             }
-            displayRecipe();
+            showFavoriteButton();
             setResult(RESULT_OK);
         }
 
@@ -156,11 +203,23 @@ public class RecipeDetailsActivity extends AppCompatActivity implements View.OnC
                 Snackbar.make(view, "You can only delete your own recipes", Snackbar.LENGTH_LONG).show();
                 return;
             }
-            AddRecipeActivity.recipeList.remove(recipe);
-            FavoriteRecipesActivity.removeRecipeFromAllFavorites(recipe);
-            Toast.makeText(this, "Recipe deleted", Toast.LENGTH_SHORT).show();
-            setResult(RESULT_OK);
-            finish();
+            recipeDatabase.child(recipe.getRecipeId()).removeValue()
+                    .addOnCompleteListener(task -> {
+                        if (task.isSuccessful()) {
+                            if (favoriteReference != null) {
+                                favoriteReference.removeValue();
+                            }
+                            AddRecipeActivity.recipeList.remove(recipe);
+                            Toast.makeText(this, "Recipe deleted", Toast.LENGTH_SHORT).show();
+                            setResult(RESULT_OK);
+                            finish();
+                        }
+                        else {
+                            Snackbar.make(view, "Could not delete recipe: "
+                                            + task.getException().getMessage(),
+                                    Snackbar.LENGTH_LONG).show();
+                        }
+                    });
         }
     }
 }

@@ -7,20 +7,28 @@ import android.widget.AdapterView;
 import android.widget.Button;
 import android.widget.ListView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.ValueEventListener;
+
 import java.util.ArrayList;
 
-import model.Favorite;
 import model.Recipe;
 import model.RecipeAdapter;
 
@@ -29,9 +37,17 @@ public class FavoriteRecipesActivity extends AppCompatActivity implements Adapte
     TextView tvTotal;
     Button btnReturn;
     ArrayList<Recipe> userFavorites = new ArrayList<Recipe>();
+    ArrayList<String> favoriteIds = new ArrayList<String>();
     RecipeAdapter recipeAdapter;
     ActivityResultLauncher<Intent> actResLauncher;
-    public static ArrayList<Favorite> favoriteList = new ArrayList<Favorite>();
+    DatabaseReference recipeDatabase;
+
+    public static DatabaseReference getFavoritesReference() {
+        String uid = FirebaseAuth.getInstance().getCurrentUser().getUid();
+        return FirebaseDatabase.getInstance(
+                        "https://recipecommunityapp-default-rtdb.firebaseio.com")
+                .getReference("favorites").child(uid);
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -52,6 +68,9 @@ public class FavoriteRecipesActivity extends AppCompatActivity implements Adapte
         btnReturn = findViewById(R.id.btnReturn);
         btnReturn.setOnClickListener(this);
         lvFavorites.setOnItemClickListener(this);
+        recipeDatabase = FirebaseDatabase.getInstance(
+                        "https://recipecommunityapp-default-rtdb.firebaseio.com")
+                .getReference("recipes");
         actResLauncher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(),
                 new ActivityResultCallback<ActivityResult>() {
@@ -66,53 +85,60 @@ public class FavoriteRecipesActivity extends AppCompatActivity implements Adapte
     }
 
     private void loadFavorites() {
-        userFavorites = new ArrayList<Recipe>();
-        for (int i = 0; i < favoriteList.size(); i++) {
-            Favorite favorite = favoriteList.get(i);
-            if (favorite.getUsername().equals(LoginActivity.loggedInUser)) {
-                userFavorites.add(favorite.getRecipe());
-            }
+        if (FirebaseAuth.getInstance().getCurrentUser() == null) {
+            tvTotal.setText("Please log in to see your favorites");
+            return;
         }
+        tvTotal.setText("Loading favorites...");
+        getFavoritesReference().addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                favoriteIds = new ArrayList<String>();
+                for (DataSnapshot favoriteSnapshot : snapshot.getChildren()) {
+                    favoriteIds.add(favoriteSnapshot.getKey());
+                }
+                loadFavoriteRecipes();
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                showError(error);
+            }
+        });
+    }
+
+    private void loadFavoriteRecipes() {
+        recipeDatabase.addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                userFavorites = new ArrayList<Recipe>();
+                for (DataSnapshot recipeSnapshot : snapshot.getChildren()) {
+                    Recipe recipe = recipeSnapshot.getValue(Recipe.class);
+                    if (recipe != null && recipe.getName() != null
+                            && favoriteIds.contains(recipeSnapshot.getKey())) {
+                        recipe.setRecipeId(recipeSnapshot.getKey());
+                        userFavorites.add(recipe);
+                    }
+                }
+                showFavorites();
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                showError(error);
+            }
+        });
+    }
+
+    private void showFavorites() {
         recipeAdapter = new RecipeAdapter(this, userFavorites);
         lvFavorites.setAdapter(recipeAdapter);
         tvTotal.setText("Total Recipes: " + userFavorites.size());
     }
 
-    public static boolean isFavorite(Recipe recipe) {
-        for (int i = 0; i < favoriteList.size(); i++) {
-            Favorite favorite = favoriteList.get(i);
-            if (favorite.getUsername().equals(LoginActivity.loggedInUser)
-                    && favorite.getRecipe() == recipe) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    public static boolean addFavorite(Recipe recipe) {
-        if (isFavorite(recipe)) {
-            return false;
-        }
-        favoriteList.add(new Favorite(LoginActivity.loggedInUser, recipe));
-        return true;
-    }
-
-    public static void removeFavorite(Recipe recipe) {
-        for (int i = favoriteList.size() - 1; i >= 0; i--) {
-            Favorite favorite = favoriteList.get(i);
-            if (favorite.getUsername().equals(LoginActivity.loggedInUser)
-                    && favorite.getRecipe() == recipe) {
-                favoriteList.remove(i);
-            }
-        }
-    }
-
-    public static void removeRecipeFromAllFavorites(Recipe recipe) {
-        for (int i = favoriteList.size() - 1; i >= 0; i--) {
-            if (favoriteList.get(i).getRecipe() == recipe) {
-                favoriteList.remove(i);
-            }
-        }
+    private void showError(DatabaseError error) {
+        tvTotal.setText("Could not load favorites");
+        Toast.makeText(this, error.getMessage(), Toast.LENGTH_LONG).show();
     }
 
     @Override
