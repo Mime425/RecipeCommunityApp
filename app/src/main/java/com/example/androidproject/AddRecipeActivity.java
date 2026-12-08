@@ -1,5 +1,9 @@
 package com.example.androidproject;
 import com.google.android.material.snackbar.Snackbar;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -24,6 +28,7 @@ public class AddRecipeActivity extends AppCompatActivity implements View.OnClick
     Button btnSave, btnShow, btnReturn;
     TextView tvTitle;
     Recipe editRecipe;
+    DatabaseReference recipeDatabase;
     public static ArrayList<Recipe> recipeList = new ArrayList<Recipe>();
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -52,6 +57,7 @@ public class AddRecipeActivity extends AppCompatActivity implements View.OnClick
         btnReturn = findViewById(R.id.btn_return);
         btnReturn.setOnClickListener(this);
         tvTitle = findViewById(R.id.tv_title);
+        connectDatabase();
 
         String mode = getIntent().getStringExtra("mode");
         if (mode != null && mode.equals("edit")) {
@@ -74,6 +80,12 @@ public class AddRecipeActivity extends AppCompatActivity implements View.OnClick
             rgCategory.check(R.id.rb_dinner);
         cbVegan.setChecked(editRecipe.isVegan());
         cbGlutenFree.setChecked(editRecipe.isGlutenFree());
+    }
+
+    private void connectDatabase() {
+        recipeDatabase = FirebaseDatabase.getInstance(
+                        "https://recipecommunityapp-default-rtdb.firebaseio.com")
+                .getReference("recipes");
     }
 
     @Override
@@ -120,22 +132,67 @@ public class AddRecipeActivity extends AppCompatActivity implements View.OnClick
                 editRecipe.setCategory(category);
                 editRecipe.setVegan(vegan);
                 editRecipe.setGlutenFree(glutenFree);
-                Toast.makeText(this, "Recipe updated", Toast.LENGTH_SHORT).show();
-                setResult(RESULT_OK);
-                finish();
+                recipeDatabase.child(editRecipe.getRecipeId()).setValue(editRecipe)
+                        .addOnCompleteListener(task -> {
+                            if (task.isSuccessful()) {
+                                Toast.makeText(this, "Recipe updated", Toast.LENGTH_SHORT).show();
+                                setResult(RESULT_OK);
+                                finish();
+                            }
+                            else {
+                                Snackbar.make(view, "Could not update recipe: "
+                                                + task.getException().getMessage(),
+                                        Snackbar.LENGTH_LONG).show();
+                            }
+                        });
+                return;
+            }
+
+            FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+            if (user == null) {
+                Snackbar.make(view, "Please log in first",
+                        Snackbar.LENGTH_LONG).show();
+                return;
+            }
+
+            String recipeId = recipeDatabase.push().getKey();
+            if (recipeId == null) {
+                Snackbar.make(view, "Could not create a recipe ID",
+                        Snackbar.LENGTH_LONG).show();
                 return;
             }
 
             Recipe recipe = new Recipe(name, ingredients,
                     instructions, category, vegan, glutenFree);
+            recipe.setRecipeId(recipeId);
+            recipe.setUserId(user.getUid());
             recipe.setUsername(LoginActivity.loggedInUser);
-            recipeList.add(recipe);
 
-            Snackbar.make(view, "Recipe added successfully!",
-                    Snackbar.LENGTH_LONG).show();
-            clearWidgets();
+            btnSave.setEnabled(false);
+            btnShow.setEnabled(false);
+
+            // Save the recipe to Firebase
+            recipeDatabase.child(recipeId).setValue(recipe)
+                    .addOnCompleteListener(task -> {
+                        btnSave.setEnabled(true);
+                        btnShow.setEnabled(true);
+
+                        if (task.isSuccessful()) {
+                            recipeList.add(recipe);
+                            Snackbar.make(view, "Recipe added successfully!",
+                                    Snackbar.LENGTH_LONG).show();
+                            clearWidgets();
+                        }
+                        else {
+                            Snackbar.make(view, "Could not save recipe: "
+                                            + task.getException().getMessage(),
+                                    Snackbar.LENGTH_LONG).show();
+                        }
+                    });
 
         } catch (Exception e) {
+            btnSave.setEnabled(true);
+            btnShow.setEnabled(true);
             Snackbar.make(view, e.getMessage(),
                     Snackbar.LENGTH_LONG).show();
         }

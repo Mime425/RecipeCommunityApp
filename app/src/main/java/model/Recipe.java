@@ -1,7 +1,8 @@
 package model;
-
 public class Recipe  {
     private int id;
+    private String recipeId;
+    private String userId;
     private String name;
     private String ingredients;
     private String instructions;
@@ -32,6 +33,22 @@ public class Recipe  {
 
     public void setId(int id) {
         this.id = id;
+    }
+
+    public String getRecipeId() {
+        return recipeId;
+    }
+
+    public void setRecipeId(String recipeId) {
+        this.recipeId = recipeId;
+    }
+
+    public String getUserId() {
+        return userId;
+    }
+
+    public void setUserId(String userId) {
+        this.userId = userId;
     }
 
     public String getName() {

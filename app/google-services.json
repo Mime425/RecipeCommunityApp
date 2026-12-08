@@ -1,6 +1,7 @@
 {
   "project_info": {
     "project_number": "516156416184",
+    "firebase_url": "https://recipecommunityapp-default-rtdb.firebaseio.com",
     "project_id": "recipecommunityapp",
     "storage_bucket": "recipecommunityapp.firebasestorage.app"
   },
