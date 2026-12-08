@@ -9,6 +9,7 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
+import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -24,6 +25,7 @@ import android.content.Intent;
 public class AddRecipeActivity extends AppCompatActivity implements View.OnClickListener {
     EditText edName, edIngredients, edInstructions;
     RadioGroup rgCategory;
+    RadioButton rbBreakfast, rbLunch, rbDinner;
     CheckBox cbVegan, cbGlutenFree;
     Button btnSave, btnShow, btnReturn;
     TextView tvTitle;
@@ -48,6 +50,9 @@ public class AddRecipeActivity extends AppCompatActivity implements View.OnClick
         edIngredients = findViewById(R.id.ed_ingredients);
         edInstructions = findViewById(R.id.ed_instructions);
         rgCategory = findViewById(R.id.rg_category);
+        rbBreakfast = findViewById(R.id.rb_breakfast);
+        rbLunch = findViewById(R.id.rb_lunch);
+        rbDinner = findViewById(R.id.rb_dinner);
         cbVegan = findViewById(R.id.cb_vegan);
         cbGlutenFree = findViewById(R.id.cb_gluten_free);
         btnSave = findViewById(R.id.btn_save);
@@ -67,17 +72,17 @@ public class AddRecipeActivity extends AppCompatActivity implements View.OnClick
     }
 
     private void fillWidgets() {
-        tvTitle.setText(R.string.edit_recipe);
-        btnSave.setText(R.string.save_changes);
+        tvTitle.setText("Edit Recipe");
+        btnSave.setText("Save Changes");
         edName.setText(editRecipe.getName());
         edIngredients.setText(editRecipe.getIngredients());
         edInstructions.setText(editRecipe.getInstructions());
         if (editRecipe.getCategory().equals("Breakfast"))
-            rgCategory.check(R.id.rb_breakfast);
+            rbBreakfast.setChecked(true);
         if (editRecipe.getCategory().equals("Lunch"))
-            rgCategory.check(R.id.rb_lunch);
+            rbLunch.setChecked(true);
         if (editRecipe.getCategory().equals("Dinner"))
-            rgCategory.check(R.id.rb_dinner);
+            rbDinner.setChecked(true);
         cbVegan.setChecked(editRecipe.isVegan());
         cbGlutenFree.setChecked(editRecipe.isGlutenFree());
     }
@@ -132,19 +137,10 @@ public class AddRecipeActivity extends AppCompatActivity implements View.OnClick
                 editRecipe.setCategory(category);
                 editRecipe.setVegan(vegan);
                 editRecipe.setGlutenFree(glutenFree);
-                recipeDatabase.child(editRecipe.getRecipeId()).setValue(editRecipe)
-                        .addOnCompleteListener(task -> {
-                            if (task.isSuccessful()) {
-                                Toast.makeText(this, "Recipe updated", Toast.LENGTH_SHORT).show();
-                                setResult(RESULT_OK);
-                                finish();
-                            }
-                            else {
-                                Snackbar.make(view, "Could not update recipe: "
-                                                + task.getException().getMessage(),
-                                        Snackbar.LENGTH_LONG).show();
-                            }
-                        });
+                recipeDatabase.child(editRecipe.getRecipeId()).setValue(editRecipe);
+                Toast.makeText(this, "Recipe updated", Toast.LENGTH_SHORT).show();
+                setResult(RESULT_OK);
+                finish();
                 return;
             }
 

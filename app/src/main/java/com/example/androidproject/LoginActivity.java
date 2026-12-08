@@ -23,6 +23,7 @@ public class LoginActivity extends AppCompatActivity
 
     FirebaseAuth firebaseAuth;
     public static String loggedInUser = "";
+    public static String loggedInUid = "";
     DatabaseReference databaseReference;
 
     @Override
