@@ -11,6 +11,7 @@ import android.widget.Spinner;
 import android.widget.TextView;
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -24,11 +25,12 @@ import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
-import com.google.firebase.database.ValueEventListener;
+import com.google.firebase.database.ChildEventListener;
+
 
 
 public class RecipeListActivity extends AppCompatActivity implements View.OnClickListener,
-        AdapterView.OnItemClickListener, ValueEventListener {
+        AdapterView.OnItemClickListener, ChildEventListener {
 
     ListView lvRecipes;
     TextView tvTotal;
@@ -98,6 +100,13 @@ public class RecipeListActivity extends AppCompatActivity implements View.OnClic
         findAllRecipes();
     }
 
+    @Override
+    protected void onPause() {
+        super.onPause();
+        // Remove the listener when leaving this screen.
+        recipeDatabase.removeEventListener(this);
+    }
+
     private void findAllRecipes() {
         recipeList.clear();
         searchRecipes();
@@ -108,29 +117,82 @@ public class RecipeListActivity extends AppCompatActivity implements View.OnClic
             return;
         }
 
-        tvTotal.setText("Loading recipes...");
-        recipeDatabase.addListenerForSingleValueEvent(this);
+        // Same way as Find All in Week 6.
+        recipeDatabase.addChildEventListener(this);
     }
 
     @Override
-    public void onDataChange(@NonNull DataSnapshot snapshot) {
-        recipeList.clear();
+    public void onChildAdded(@NonNull DataSnapshot snapshot,
+                             @Nullable String previousChildName) {
+        Recipe recipe = snapshot.getValue(Recipe.class);
 
-        for (DataSnapshot recipeSnapshot : snapshot.getChildren()) {
-            Recipe recipe = recipeSnapshot.getValue(Recipe.class);
-            if (recipe != null && recipe.getName() != null) {
-                recipe.setRecipeId(recipeSnapshot.getKey());
+        if (recipe != null && recipe.getName() != null) {
+            recipe.setRecipeId(snapshot.getKey());
+
+            int position = findRecipe(recipe.getRecipeId());
+            if (position == -1) {
+                recipeList.add(recipe);
+            }
+            else {
+                recipeList.set(position, recipe);
+            }
+            searchRecipes();
+        }
+    }
+
+    @Override
+    public void onChildChanged(@NonNull DataSnapshot snapshot,
+                               @Nullable String previousChildName) {
+        // Replace the existing recipe instead of adding a duplicate.
+        Recipe recipe = snapshot.getValue(Recipe.class);
+        int position = findRecipe(snapshot.getKey());
+
+        if (recipe != null && recipe.getName() != null) {
+            recipe.setRecipeId(snapshot.getKey());
+            if (position != -1) {
+                recipeList.set(position, recipe);
+            }
+            else {
                 recipeList.add(recipe);
             }
         }
-
+        else if (position != -1) {
+            recipeList.remove(position);
+        }
         searchRecipes();
     }
 
     @Override
+    public void onChildRemoved(@NonNull DataSnapshot snapshot) {
+        int position = findRecipe(snapshot.getKey());
+
+        if (position != -1) {
+            recipeList.remove(position);
+            searchRecipes();
+        }
+    }
+
+    @Override
+    public void onChildMoved(@NonNull DataSnapshot snapshot,
+                             @Nullable String previousChildName) {
+        // No custom ordering is used.
+    }
+
+    @Override
     public void onCancelled(@NonNull DatabaseError error) {
+        recipeList.clear();
+        searchRecipes();
         tvTotal.setText("Could not load recipes");
         Toast.makeText(this, error.getMessage(), Toast.LENGTH_LONG).show();
+    }
+
+    private int findRecipe(String recipeId) {
+        for (int i = 0; i < recipeList.size(); i++) {
+            if (recipeId != null && recipeId.equals(recipeList.get(i).getRecipeId())) {
+                return i;
+            }
+        }
+        return -1;
     }
 
     @Override
@@ -158,7 +220,8 @@ public class RecipeListActivity extends AppCompatActivity implements View.OnClic
 
         // Search and filter the recipes without changing the original list
         for (Recipe recipe : recipeList) {
-            boolean nameMatch = recipe.getName().toLowerCase().contains(name);
+            boolean nameMatch = recipe.getName() != null
+                    && recipe.getName().toLowerCase().contains(name);
             boolean categoryMatch = category.equals("All Categories")
                     || category.equals(recipe.getCategory());
             boolean veganMatch = !vegan || recipe.isVegan();
