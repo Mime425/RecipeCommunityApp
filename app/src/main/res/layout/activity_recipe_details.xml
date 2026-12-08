@@ -90,6 +90,18 @@
         android:layout_marginTop="20dp" />
 
     <Button
+        android:id="@+id/btn_edit"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/edit_recipe" />
+
+    <Button
+        android:id="@+id/btn_delete"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/delete_recipe" />
+
+    <Button
         android:id="@+id/btn_return"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

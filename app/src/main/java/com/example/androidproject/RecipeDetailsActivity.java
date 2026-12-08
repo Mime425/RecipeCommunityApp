@@ -1,11 +1,17 @@
 package com.example.androidproject;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
+import androidx.activity.result.ActivityResult;
+import androidx.activity.result.ActivityResultCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -22,8 +28,11 @@ public class RecipeDetailsActivity extends AppCompatActivity implements View.OnC
 
     Button btnReturn;
     Button btnFavorite;
+    Button btnEdit;
+    Button btnDelete;
 
     Recipe recipe;
+    ActivityResultLauncher<Intent> actResLauncher;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -49,13 +58,32 @@ public class RecipeDetailsActivity extends AppCompatActivity implements View.OnC
         tvGlutenFree = findViewById(R.id.tv_gluten_free);
 
         btnReturn = findViewById(R.id.btn_return);
+        btnFavorite = findViewById(R.id.btn_favorite);
+        btnEdit = findViewById(R.id.btn_edit);
+        btnDelete = findViewById(R.id.btn_delete);
 
         btnReturn.setOnClickListener(this);
-        btnFavorite = findViewById(R.id.btn_favorite);
         btnFavorite.setOnClickListener(this);
+        btnEdit.setOnClickListener(this);
+        btnDelete.setOnClickListener(this);
+
+        actResLauncher = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(),
+                new ActivityResultCallback<ActivityResult>() {
+                    @Override
+                    public void onActivityResult(ActivityResult o) {
+                        if (o.getResultCode() == RESULT_OK) {
+                            displayRecipe();
+                            setResult(RESULT_OK);
+                        }
+                    }
+                });
 
         recipe = RecipeListActivity.selectedRecipe;
+        displayRecipe();
+    }
 
+    private void displayRecipe() {
         if (recipe != null) {
 
             tvName.setText(recipe.getName());
@@ -76,8 +104,21 @@ public class RecipeDetailsActivity extends AppCompatActivity implements View.OnC
             else {
                 tvGlutenFree.setText("Gluten-Free: No");
             }
+
+            if (FavoriteRecipesActivity.isFavorite(recipe)) {
+                btnFavorite.setText(R.string.remove_favorite);
+            }
+            else {
+                btnFavorite.setText(R.string.add_favorite);
+            }
         }
     }
+
+    private boolean isOwner() {
+        return recipe.getUsername() != null
+                && recipe.getUsername().equals(LoginActivity.loggedInUser);
+    }
+
     @Override
     public void onClick(View view) {
 
@@ -88,11 +129,38 @@ public class RecipeDetailsActivity extends AppCompatActivity implements View.OnC
         }
 
         if (id == R.id.btn_favorite) {
-            if (FavoriteRecipesActivity.addFavorite(recipe)) {
-                Snackbar.make(view, "Added to favorites", Snackbar.LENGTH_LONG).show();
-            } else {
-                Snackbar.make(view, "Already in your favorites", Snackbar.LENGTH_LONG).show();
+            if (FavoriteRecipesActivity.isFavorite(recipe)) {
+                FavoriteRecipesActivity.removeFavorite(recipe);
+                Snackbar.make(view, "Removed from favorites", Snackbar.LENGTH_LONG).show();
             }
+            else {
+                FavoriteRecipesActivity.addFavorite(recipe);
+                Snackbar.make(view, "Added to favorites", Snackbar.LENGTH_LONG).show();
+            }
+            displayRecipe();
+            setResult(RESULT_OK);
+        }
+
+        if (id == R.id.btn_edit) {
+            if (!isOwner()) {
+                Snackbar.make(view, "You can only edit your own recipes", Snackbar.LENGTH_LONG).show();
+                return;
+            }
+            Intent intent = new Intent(this, AddRecipeActivity.class);
+            intent.putExtra("mode", "edit");
+            actResLauncher.launch(intent);
+        }
+
+        if (id == R.id.btn_delete) {
+            if (!isOwner()) {
+                Snackbar.make(view, "You can only delete your own recipes", Snackbar.LENGTH_LONG).show();
+                return;
+            }
+            AddRecipeActivity.recipeList.remove(recipe);
+            FavoriteRecipesActivity.removeRecipeFromAllFavorites(recipe);
+            Toast.makeText(this, "Recipe deleted", Toast.LENGTH_SHORT).show();
+            setResult(RESULT_OK);
+            finish();
         }
     }
 }

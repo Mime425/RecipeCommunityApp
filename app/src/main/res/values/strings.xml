@@ -11,4 +11,8 @@
     <string name="my_recipes">My Recipes</string>
     <string name="my_favorites">My Favorites</string>
     <string name="add_favorite">Add to Favorites</string>
+    <string name="remove_favorite">Remove from Favorites</string>
+    <string name="edit_recipe">Edit Recipe</string>
+    <string name="delete_recipe">Delete Recipe</string>
+    <string name="save_changes">Save Changes</string>
 </resources>

@@ -6,6 +6,8 @@ import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.RadioGroup;
+import android.widget.TextView;
+import android.widget.Toast;
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
@@ -19,7 +21,9 @@ public class AddRecipeActivity extends AppCompatActivity implements View.OnClick
     EditText edName, edIngredients, edInstructions;
     RadioGroup rgCategory;
     CheckBox cbVegan, cbGlutenFree;
-    Button btnSave, btnShow;
+    Button btnSave, btnShow, btnReturn;
+    TextView tvTitle;
+    Recipe editRecipe;
     public static ArrayList<Recipe> recipeList = new ArrayList<Recipe>();
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -45,6 +49,31 @@ public class AddRecipeActivity extends AppCompatActivity implements View.OnClick
         btnShow = findViewById(R.id.btn_show);
         btnSave.setOnClickListener(this);
         btnShow.setOnClickListener(this);
+        btnReturn = findViewById(R.id.btn_return);
+        btnReturn.setOnClickListener(this);
+        tvTitle = findViewById(R.id.tv_title);
+
+        String mode = getIntent().getStringExtra("mode");
+        if (mode != null && mode.equals("edit")) {
+            editRecipe = RecipeListActivity.selectedRecipe;
+            fillWidgets();
+        }
+    }
+
+    private void fillWidgets() {
+        tvTitle.setText(R.string.edit_recipe);
+        btnSave.setText(R.string.save_changes);
+        edName.setText(editRecipe.getName());
+        edIngredients.setText(editRecipe.getIngredients());
+        edInstructions.setText(editRecipe.getInstructions());
+        if (editRecipe.getCategory().equals("Breakfast"))
+            rgCategory.check(R.id.rb_breakfast);
+        if (editRecipe.getCategory().equals("Lunch"))
+            rgCategory.check(R.id.rb_lunch);
+        if (editRecipe.getCategory().equals("Dinner"))
+            rgCategory.check(R.id.rb_dinner);
+        cbVegan.setChecked(editRecipe.isVegan());
+        cbGlutenFree.setChecked(editRecipe.isGlutenFree());
     }
 
     @Override
@@ -52,6 +81,9 @@ public class AddRecipeActivity extends AppCompatActivity implements View.OnClick
         int id = view.getId();
         if (id == R.id.btn_save) {
             saveRecipe(view);
+        }
+        if (id == R.id.btn_return) {
+            finish();
         }
         if (id == R.id.btn_show) {
             showAllRecipes();
@@ -78,6 +110,19 @@ public class AddRecipeActivity extends AppCompatActivity implements View.OnClick
                     || instructions.trim().isEmpty() || category.isEmpty()) {
                 Snackbar.make(view, "Please complete all fields",
                         Snackbar.LENGTH_LONG).show();
+                return;
+            }
+
+            if (editRecipe != null) {
+                editRecipe.setName(name);
+                editRecipe.setIngredients(ingredients);
+                editRecipe.setInstructions(instructions);
+                editRecipe.setCategory(category);
+                editRecipe.setVegan(vegan);
+                editRecipe.setGlutenFree(glutenFree);
+                Toast.makeText(this, "Recipe updated", Toast.LENGTH_SHORT).show();
+                setResult(RESULT_OK);
+                finish();
                 return;
             }
 

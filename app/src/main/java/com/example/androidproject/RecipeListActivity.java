@@ -10,6 +10,10 @@ import android.widget.ListView;
 import android.widget.Spinner;
 import android.widget.TextView;
 import androidx.activity.EdgeToEdge;
+import androidx.activity.result.ActivityResult;
+import androidx.activity.result.ActivityResultCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -34,6 +38,7 @@ public class RecipeListActivity extends AppCompatActivity implements View.OnClic
     ArrayAdapter<String> categoryAdapter;
     ArrayAdapter<Recipe> recipeAdapter;
     public static Recipe selectedRecipe;
+    ActivityResultLauncher<Intent> actResLauncher;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -76,6 +81,16 @@ public class RecipeListActivity extends AppCompatActivity implements View.OnClic
         spCategory.setAdapter(categoryAdapter);
 
         recipeList = AddRecipeActivity.recipeList;
+        actResLauncher = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(),
+                new ActivityResultCallback<ActivityResult>() {
+                    @Override
+                    public void onActivityResult(ActivityResult o) {
+                        if (o.getResultCode() == RESULT_OK) {
+                            searchRecipes();
+                        }
+                    }
+                });
         lvRecipes.setOnItemClickListener(this);
         searchRecipes();
     }
@@ -134,6 +149,6 @@ public class RecipeListActivity extends AppCompatActivity implements View.OnClic
         selectedRecipe = filteredList.get(position);
 
         Intent intent = new Intent(this, RecipeDetailsActivity.class);
-        startActivity(intent);
+        actResLauncher.launch(intent);
     }
 }
