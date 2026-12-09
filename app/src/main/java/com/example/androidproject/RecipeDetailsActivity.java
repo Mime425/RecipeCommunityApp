@@ -154,16 +154,35 @@ public class RecipeDetailsActivity extends AppCompatActivity implements View.OnC
 
         if (id == R.id.btn_favorite) {
             if (favorite) {
-                favoriteDatabase.removeValue();
-                favorite = false;
-                Snackbar.make(view, "Removed from favorites", Snackbar.LENGTH_LONG).show();
+                favoriteDatabase.removeValue()
+                        .addOnCompleteListener(task -> {
+                            if (task.isSuccessful()) {
+                                favorite = false;
+                                showFavoriteButton();
+                                Snackbar.make(view, "Removed from favorites", Snackbar.LENGTH_LONG).show();
+                            }
+                            else {
+                                Snackbar.make(view, "Could not remove favorite: "
+                                                + task.getException().getMessage(),
+                                        Snackbar.LENGTH_LONG).show();
+                            }
+                        });
             }
             else {
-                favoriteDatabase.setValue(recipe.getRecipeId());
-                favorite = true;
-                Snackbar.make(view, "Added to favorites", Snackbar.LENGTH_LONG).show();
+                favoriteDatabase.setValue(recipe.getRecipeId())
+                        .addOnCompleteListener(task -> {
+                            if (task.isSuccessful()) {
+                                favorite = true;
+                                showFavoriteButton();
+                                Snackbar.make(view, "Added to favorites", Snackbar.LENGTH_LONG).show();
+                            }
+                            else {
+                                Snackbar.make(view, "Could not save favorite: "
+                                                + task.getException().getMessage(),
+                                        Snackbar.LENGTH_LONG).show();
+                            }
+                        });
             }
-            showFavoriteButton();
         }
 
         if (id == R.id.btn_edit) {
