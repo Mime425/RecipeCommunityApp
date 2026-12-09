@@ -17,6 +17,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.ChildEventListener;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
@@ -62,7 +63,7 @@ public class FavoriteRecipesActivity extends AppCompatActivity
         showFavorites();
         recipeDatabase = FirebaseDatabase.getInstance().getReference("recipes");
         favoriteDatabase = FirebaseDatabase.getInstance().getReference("favorites")
-                .child(LoginActivity.loggedInUid);
+                .child(FirebaseAuth.getInstance().getCurrentUser().getUid());
         favoriteDatabase.addChildEventListener(this);
     }
 

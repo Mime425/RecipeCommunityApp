@@ -17,6 +17,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.ChildEventListener;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
@@ -36,6 +37,7 @@ public class PersonalRecipesActivity extends AppCompatActivity
     ArrayList<Recipe> personalList = new ArrayList<Recipe>();
     RecipeAdapter recipeAdapter;
     DatabaseReference recipeDatabase;
+    String uid;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -56,6 +58,7 @@ public class PersonalRecipesActivity extends AppCompatActivity
         btnReturn = findViewById(R.id.btnReturn);
         btnReturn.setOnClickListener(this);
         lvRecipes.setOnItemClickListener(this);
+        uid = FirebaseAuth.getInstance().getCurrentUser().getUid();
         showRecipes();
         recipeDatabase = FirebaseDatabase.getInstance().getReference("recipes");
         recipeDatabase.addChildEventListener(this);
@@ -81,7 +84,7 @@ public class PersonalRecipesActivity extends AppCompatActivity
             @Nullable String previousChildName) {
         Recipe recipe = snapshot.getValue(Recipe.class);
         if (recipe != null && recipe.getRecipeId() != null
-                && LoginActivity.loggedInUid.equals(recipe.getUserId())) {
+                && uid.equals(recipe.getUserId())) {
             personalList.add(recipe);
             showRecipes();
         }

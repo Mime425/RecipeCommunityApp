@@ -72,8 +72,8 @@ public class AddRecipeActivity extends AppCompatActivity implements View.OnClick
     }
 
     private void fillWidgets() {
-        tvTitle.setText("Edit Recipe");
-        btnSave.setText("Save Changes");
+        tvTitle.setText(R.string.edit_recipe);
+        btnSave.setText(R.string.save_changes);
         edName.setText(editRecipe.getName());
         edIngredients.setText(editRecipe.getIngredients());
         edInstructions.setText(editRecipe.getInstructions());
@@ -137,10 +137,19 @@ public class AddRecipeActivity extends AppCompatActivity implements View.OnClick
                 editRecipe.setCategory(category);
                 editRecipe.setVegan(vegan);
                 editRecipe.setGlutenFree(glutenFree);
-                recipeDatabase.child(editRecipe.getRecipeId()).setValue(editRecipe);
-                Toast.makeText(this, "Recipe updated", Toast.LENGTH_SHORT).show();
-                setResult(RESULT_OK);
-                finish();
+                recipeDatabase.child(editRecipe.getRecipeId()).setValue(editRecipe)
+                        .addOnCompleteListener(task -> {
+                            if (task.isSuccessful()) {
+                                Toast.makeText(this, "Recipe updated", Toast.LENGTH_SHORT).show();
+                                setResult(RESULT_OK);
+                                finish();
+                            }
+                            else {
+                                Snackbar.make(view, "Could not update recipe: "
+                                                + task.getException().getMessage(),
+                                        Snackbar.LENGTH_LONG).show();
+                            }
+                        });
                 return;
             }
 

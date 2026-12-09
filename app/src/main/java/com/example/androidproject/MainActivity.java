@@ -37,7 +37,6 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
         }
 
         LoginActivity.loggedInUser = firebaseAuth.getCurrentUser().getEmail();
-        LoginActivity.loggedInUid = firebaseAuth.getCurrentUser().getUid();
 
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
@@ -94,7 +93,6 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
         if (id == R.id.btnLogout) {
             firebaseAuth.signOut();
             LoginActivity.loggedInUser = "";
-            LoginActivity.loggedInUid = "";
             returnToLogin();
         }
     }

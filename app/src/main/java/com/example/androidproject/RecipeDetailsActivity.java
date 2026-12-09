@@ -19,6 +19,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.google.android.material.snackbar.Snackbar;
+import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
@@ -42,6 +43,7 @@ public class RecipeDetailsActivity extends AppCompatActivity implements View.OnC
     ActivityResultLauncher<Intent> actResLauncher;
     DatabaseReference recipeDatabase;
     DatabaseReference favoriteDatabase;
+    String uid;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -88,9 +90,10 @@ public class RecipeDetailsActivity extends AppCompatActivity implements View.OnC
                 });
 
         recipe = RecipeListActivity.selectedRecipe;
+        uid = FirebaseAuth.getInstance().getCurrentUser().getUid();
         recipeDatabase = FirebaseDatabase.getInstance().getReference("recipes");
         favoriteDatabase = FirebaseDatabase.getInstance().getReference("favorites")
-                .child(LoginActivity.loggedInUid).child(recipe.getRecipeId());
+                .child(uid).child(recipe.getRecipeId());
         favoriteDatabase.addListenerForSingleValueEvent(this);
         displayRecipe();
     }
@@ -118,10 +121,10 @@ public class RecipeDetailsActivity extends AppCompatActivity implements View.OnC
 
     private void showFavoriteButton() {
         if (favorite) {
-            btnFavorite.setText("Remove from Favorites");
+            btnFavorite.setText(R.string.remove_favorite);
         }
         else {
-            btnFavorite.setText("Add to Favorites");
+            btnFavorite.setText(R.string.add_favorite);
         }
     }
 
@@ -137,7 +140,7 @@ public class RecipeDetailsActivity extends AppCompatActivity implements View.OnC
     }
 
     private boolean isOwner() {
-        return LoginActivity.loggedInUid.equals(recipe.getUserId());
+        return uid.equals(recipe.getUserId());
     }
 
     @Override
@@ -178,10 +181,19 @@ public class RecipeDetailsActivity extends AppCompatActivity implements View.OnC
                 Snackbar.make(view, "You can only delete your own recipes", Snackbar.LENGTH_LONG).show();
                 return;
             }
-            recipeDatabase.child(recipe.getRecipeId()).removeValue();
-            favoriteDatabase.removeValue();
-            Toast.makeText(this, "Recipe deleted", Toast.LENGTH_SHORT).show();
-            finish();
+            recipeDatabase.child(recipe.getRecipeId()).removeValue()
+                    .addOnCompleteListener(task -> {
+                        if (task.isSuccessful()) {
+                            favoriteDatabase.removeValue();
+                            Toast.makeText(this, "Recipe deleted", Toast.LENGTH_SHORT).show();
+                            finish();
+                        }
+                        else {
+                            Snackbar.make(view, "Could not delete recipe: "
+                                            + task.getException().getMessage(),
+                                    Snackbar.LENGTH_LONG).show();
+                        }
+                    });
         }
     }
 }
