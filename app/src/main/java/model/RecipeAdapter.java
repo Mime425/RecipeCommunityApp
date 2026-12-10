@@ -11,6 +11,8 @@ import com.example.androidproject.R;
 
 import java.util.ArrayList;
 
+// adapter = the bridge between our list of recipes and the ListView
+// like we covered in class in week 11 (ManipulateCompositeListView_Week11Nov18)
 public class RecipeAdapter extends BaseAdapter {
     Context context;
     ArrayList<Recipe> recipeList;
@@ -20,6 +22,7 @@ public class RecipeAdapter extends BaseAdapter {
         this.recipeList = recipeList;
     }
 
+    // how many rows the list has
     @Override
     public int getCount() {
         return recipeList.size();
@@ -35,6 +38,7 @@ public class RecipeAdapter extends BaseAdapter {
         return i;
     }
 
+    // builds one row with our own layout and puts the recipe info in it
     @Override
     public View getView(int i, View view, ViewGroup viewGroup) {
         if (view == null) {

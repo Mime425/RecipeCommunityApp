@@ -58,9 +58,12 @@ public class PersonalRecipesActivity extends AppCompatActivity
         btnReturn = findViewById(R.id.btnReturn);
         btnReturn.setOnClickListener(this);
         lvRecipes.setOnItemClickListener(this);
+        // the uid from Firebase Authentication, it's how we know which recipes are mine
         uid = FirebaseAuth.getInstance().getCurrentUser().getUid();
         showRecipes();
         recipeDatabase = FirebaseDatabase.getInstance().getReference("recipes");
+        // listen to every recipe, onChildAdded runs once for each one
+        // like we covered in class in week 6 (PrjFirebaseWeek6Oct22)
         recipeDatabase.addChildEventListener(this);
     }
 
@@ -70,6 +73,7 @@ public class PersonalRecipesActivity extends AppCompatActivity
         tvTotal.setText("Total Recipes: " + personalList.size());
     }
 
+    // find where a recipe is in my list so i can replace or remove it
     private int findRecipe(String recipeId) {
         for (int i = 0; i < personalList.size(); i++) {
             if (personalList.get(i).getRecipeId().equals(recipeId)) {
@@ -83,6 +87,7 @@ public class PersonalRecipesActivity extends AppCompatActivity
     public void onChildAdded(@NonNull DataSnapshot snapshot,
             @Nullable String previousChildName) {
         Recipe recipe = snapshot.getValue(Recipe.class);
+        // only keep the recipe if its userId matches my uid
         if (recipe != null && recipe.getRecipeId() != null
                 && uid.equals(recipe.getUserId())) {
             personalList.add(recipe);
@@ -90,6 +95,7 @@ public class PersonalRecipesActivity extends AppCompatActivity
         }
     }
 
+    // a recipe was edited, update it in the list too
     @Override
     public void onChildChanged(@NonNull DataSnapshot snapshot,
             @Nullable String previousChildName) {
@@ -103,6 +109,7 @@ public class PersonalRecipesActivity extends AppCompatActivity
         }
     }
 
+    // a recipe was deleted, take it out of the list too
     @Override
     public void onChildRemoved(@NonNull DataSnapshot snapshot) {
         Recipe recipe = snapshot.getValue(Recipe.class);
@@ -127,6 +134,7 @@ public class PersonalRecipesActivity extends AppCompatActivity
 
     @Override
     public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
+        // save the clicked recipe so the details page knows which one to show
         RecipeListActivity.selectedRecipe = personalList.get(position);
         Intent intent = new Intent(this, RecipeDetailsActivity.class);
         startActivity(intent);

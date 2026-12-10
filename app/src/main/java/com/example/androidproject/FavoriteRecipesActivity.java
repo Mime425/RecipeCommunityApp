@@ -62,8 +62,11 @@ public class FavoriteRecipesActivity extends AppCompatActivity
         lvFavorites.setOnItemClickListener(this);
         showFavorites();
         recipeDatabase = FirebaseDatabase.getInstance().getReference("recipes");
+        // favorites are saved as favorites/uid/recipeId so every user has their own list
         favoriteDatabase = FirebaseDatabase.getInstance().getReference("favorites")
                 .child(FirebaseAuth.getInstance().getCurrentUser().getUid());
+        // runs once for each favorite i saved
+        // like we covered in class in week 6 (PrjFirebaseWeek6Oct22)
         favoriteDatabase.addChildEventListener(this);
     }
 
@@ -77,11 +80,14 @@ public class FavoriteRecipesActivity extends AppCompatActivity
     public void onChildAdded(@NonNull DataSnapshot snapshot,
             @Nullable String previousChildName) {
         String recipeId = snapshot.getValue().toString();
+        // a favorite only stores the recipe id, so load the full recipe once with that id
+        // like we covered in class in week 6 (PrjFirebaseWeek6Oct22)
         recipeDatabase.child(recipeId).addListenerForSingleValueEvent(this);
     }
 
     @Override
     public void onDataChange(@NonNull DataSnapshot snapshot) {
+        // if the recipe was deleted it doesn't exist anymore, so skip it instead of crashing
         if (snapshot.exists()) {
             Recipe recipe = snapshot.getValue(Recipe.class);
             userFavorites.add(recipe);
@@ -94,6 +100,7 @@ public class FavoriteRecipesActivity extends AppCompatActivity
             @Nullable String previousChildName) {
     }
 
+    // the favorite was removed, take it off the list
     @Override
     public void onChildRemoved(@NonNull DataSnapshot snapshot) {
         String recipeId = snapshot.getValue().toString();
