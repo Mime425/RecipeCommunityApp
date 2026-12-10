@@ -44,7 +44,7 @@ public class RecipeDetailsActivity extends AppCompatActivity implements View.OnC
     DatabaseReference recipeDatabase;
     DatabaseReference favoriteDatabase;
     String uid;
-
+    // Load the recipe details screen
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -58,6 +58,8 @@ public class RecipeDetailsActivity extends AppCompatActivity implements View.OnC
         });
         initialize();
     }
+
+    // Connect variables to xml and prepare Firebase
     private void initialize() {
 
         tvName = findViewById(R.id.tv_name);
@@ -73,11 +75,13 @@ public class RecipeDetailsActivity extends AppCompatActivity implements View.OnC
         btnEdit = findViewById(R.id.btn_edit);
         btnDelete = findViewById(R.id.btn_delete);
 
+        // Set btn click listeners
         btnReturn.setOnClickListener(this);
         btnFavorite.setOnClickListener(this);
         btnEdit.setOnClickListener(this);
         btnDelete.setOnClickListener(this);
 
+        // Get result back after editing a recipe
         actResLauncher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(),
                 new ActivityResultCallback<ActivityResult>() {
@@ -89,15 +93,25 @@ public class RecipeDetailsActivity extends AppCompatActivity implements View.OnC
                     }
                 });
 
+        // Get the selected recipe from the list
         recipe = RecipeListActivity.selectedRecipe;
+
+
         uid = FirebaseAuth.getInstance().getCurrentUser().getUid();
+
+
         recipeDatabase = FirebaseDatabase.getInstance().getReference("recipes");
         favoriteDatabase = FirebaseDatabase.getInstance().getReference("favorites")
                 .child(uid).child(recipe.getRecipeId());
+
+        // Checks if this recipe is already in favorites
         favoriteDatabase.addListenerForSingleValueEvent(this);
+
+        // Display recipe info
         displayRecipe();
     }
 
+    // Display the recipe details
     private void displayRecipe() {
         tvName.setText(recipe.getName());
         tvCategory.setText(recipe.getCategory());
@@ -134,24 +148,29 @@ public class RecipeDetailsActivity extends AppCompatActivity implements View.OnC
         showFavoriteButton();
     }
 
+
     @Override
     public void onCancelled(@NonNull DatabaseError error) {
         Toast.makeText(this, error.getMessage(), Toast.LENGTH_LONG).show();
     }
 
+    // Check if the logged in user owns this recipe
     private boolean isOwner() {
         return uid.equals(recipe.getUserId());
     }
 
+    // Button Clicks
     @Override
     public void onClick(View view) {
 
         int id = view.getId();
 
+        // Return to previous screen
         if (id == R.id.btn_return) {
             finish();
         }
 
+        // Add or remove the recipe from favorites
         if (id == R.id.btn_favorite) {
             if (favorite) {
                 favoriteDatabase.removeValue()
@@ -185,6 +204,7 @@ public class RecipeDetailsActivity extends AppCompatActivity implements View.OnC
             }
         }
 
+        // Open AddRecipeActivity and edit
         if (id == R.id.btn_edit) {
             if (!isOwner()) {
                 Snackbar.make(view, "You can only edit your own recipes", Snackbar.LENGTH_LONG).show();
@@ -195,6 +215,7 @@ public class RecipeDetailsActivity extends AppCompatActivity implements View.OnC
             actResLauncher.launch(intent);
         }
 
+        // remove the recipe from Firebase
         if (id == R.id.btn_delete) {
             if (!isOwner()) {
                 Snackbar.make(view, "You can only delete your own recipes", Snackbar.LENGTH_LONG).show();

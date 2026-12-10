@@ -32,6 +32,8 @@ public class AddRecipeActivity extends AppCompatActivity implements View.OnClick
     Recipe editRecipe;
     DatabaseReference recipeDatabase;
     public static ArrayList<Recipe> recipeList = new ArrayList<Recipe>();
+
+    // Load the add recipe screen
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -45,6 +47,7 @@ public class AddRecipeActivity extends AppCompatActivity implements View.OnClick
         initialize();
     }
 
+    // Connect variables to the xml
     private void initialize() {
         edName = findViewById(R.id.ed_name);
         edIngredients = findViewById(R.id.ed_ingredients);
@@ -57,6 +60,7 @@ public class AddRecipeActivity extends AppCompatActivity implements View.OnClick
         cbGlutenFree = findViewById(R.id.cb_gluten_free);
         btnSave = findViewById(R.id.btn_save);
         btnShow = findViewById(R.id.btn_show);
+        // Set the btn click listeners
         btnSave.setOnClickListener(this);
         btnShow.setOnClickListener(this);
         btnReturn = findViewById(R.id.btn_return);
@@ -64,6 +68,7 @@ public class AddRecipeActivity extends AppCompatActivity implements View.OnClick
         tvTitle = findViewById(R.id.tv_title);
         connectDatabase();
 
+        // Check if we are editing existing recipe
         String mode = getIntent().getStringExtra("mode");
         if (mode != null && mode.equals("edit")) {
             editRecipe = RecipeListActivity.selectedRecipe;
@@ -71,6 +76,7 @@ public class AddRecipeActivity extends AppCompatActivity implements View.OnClick
         }
     }
 
+    // Fill the fields with the selected recipe
     private void fillWidgets() {
         tvTitle.setText(R.string.edit_recipe);
         btnSave.setText(R.string.save_changes);
@@ -87,12 +93,14 @@ public class AddRecipeActivity extends AppCompatActivity implements View.OnClick
         cbGlutenFree.setChecked(editRecipe.isGlutenFree());
     }
 
+    // Connect to the Firebase db
     private void connectDatabase() {
         recipeDatabase = FirebaseDatabase.getInstance(
                         "https://recipecommunityapp-default-rtdb.firebaseio.com")
                 .getReference("recipes");
     }
 
+    // For save, return and show recipes btns
     @Override
     public void onClick(View view) {
         int id = view.getId();
@@ -109,10 +117,12 @@ public class AddRecipeActivity extends AppCompatActivity implements View.OnClick
 
     private void saveRecipe(View view) {
         try {
+            // Get the recipe information entered by the user
             String name = edName.getText().toString();
             String ingredients = edIngredients.getText().toString();
             String instructions = edInstructions.getText().toString();
             String category = "";
+            // Get the selected meal category
             int rbChecked = rgCategory.getCheckedRadioButtonId();
             if (rbChecked == R.id.rb_breakfast)
                 category = "Breakfast";
@@ -121,15 +131,17 @@ public class AddRecipeActivity extends AppCompatActivity implements View.OnClick
             if (rbChecked == R.id.rb_dinner)
                 category = "Dinner";
 
+            // Get the diet options
             boolean vegan = cbVegan.isChecked();
             boolean glutenFree = cbGlutenFree.isChecked();
+            // Check if the required fields are filled
             if (name.trim().isEmpty() || ingredients.trim().isEmpty()
                     || instructions.trim().isEmpty() || category.isEmpty()) {
                 Snackbar.make(view, "Please complete all fields",
                         Snackbar.LENGTH_LONG).show();
                 return;
             }
-
+            // Update an existing recipe using its id
             if (editRecipe != null) {
                 editRecipe.setName(name);
                 editRecipe.setIngredients(ingredients);
@@ -153,6 +165,7 @@ public class AddRecipeActivity extends AppCompatActivity implements View.OnClick
                 return;
             }
 
+            // Check that the user is logged in before adding a recipe
             FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
             if (user == null) {
                 Snackbar.make(view, "Please log in first",
@@ -160,6 +173,7 @@ public class AddRecipeActivity extends AppCompatActivity implements View.OnClick
                 return;
             }
 
+            // Make a unique id for the new recipe
             String recipeId = recipeDatabase.push().getKey();
             if (recipeId == null) {
                 Snackbar.make(view, "Could not create a recipe ID",
@@ -167,12 +181,14 @@ public class AddRecipeActivity extends AppCompatActivity implements View.OnClick
                 return;
             }
 
+            // Create the recipe and store owner info
             Recipe recipe = new Recipe(name, ingredients,
                     instructions, category, vegan, glutenFree);
             recipe.setRecipeId(recipeId);
             recipe.setUserId(user.getUid());
             recipe.setUsername(LoginActivity.loggedInUser);
 
+            // Disable the btns while saving
             btnSave.setEnabled(false);
             btnShow.setEnabled(false);
 
@@ -209,6 +225,7 @@ public class AddRecipeActivity extends AppCompatActivity implements View.OnClick
         startActivity(intent);
     }
 
+    // Clear the fields/reset the options
     private void clearWidgets() {
         edName.setText(null);
         edIngredients.setText(null);

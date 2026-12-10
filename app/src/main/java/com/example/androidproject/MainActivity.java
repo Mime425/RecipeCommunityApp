@@ -24,18 +24,21 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
 
     FirebaseAuth firebaseAuth;
 
+    // Load the main menu screen
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        // Connect to Firebase authentification
         firebaseAuth = FirebaseAuth.getInstance();
 
-        // CHECK IF USER IS LOGGED IN
+        // Check if the user is logged in
         if (firebaseAuth.getCurrentUser() == null) {
             returnToLogin();
             return;
         }
 
+        // Get the email of the logged in user
         LoginActivity.loggedInUser = firebaseAuth.getCurrentUser().getEmail();
 
         EdgeToEdge.enable(this);
@@ -50,6 +53,7 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
         initialize();
     }
 
+    // Connect variables to the xml
     private void initialize() {
 
         btnAddRecipe = findViewById(R.id.btn_add_recipe);
@@ -58,6 +62,7 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
         btnMyRecipes = findViewById(R.id.btn_my_recipes);
         btnFavorites = findViewById(R.id.btn_favorites);
 
+        // Set the btn click listeners
         btnAddRecipe.setOnClickListener(this);
         btnViewRecipes.setOnClickListener(this);
         btnLogout.setOnClickListener(this);
@@ -65,6 +70,7 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
         btnFavorites.setOnClickListener(this);
     }
 
+    // Open the selected screen depending on the btn clicked
     @Override
     public void onClick(View view) {
 
@@ -90,6 +96,7 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
             startActivity(intent);
         }
 
+        // Log out the user and return to login
         if (id == R.id.btnLogout) {
             firebaseAuth.signOut();
             LoginActivity.loggedInUser = "";
@@ -97,10 +104,12 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
         }
     }
 
+    // Return to the login screen
     private void returnToLogin() {
 
         Intent intent = new Intent(this, LoginActivity.class);
 
+        // Clear previous screens so the user cannot go back after logout
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK |
                 Intent.FLAG_ACTIVITY_CLEAR_TASK);
 
